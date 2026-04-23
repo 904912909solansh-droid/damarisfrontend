@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Categorías de Autos</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .contenedor {
+      max-width: 500px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .grupo {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .btn-crear { background: #4CAF50; }
+    .btn-ver { background: #2196F3; width: 100%; margin-bottom: 15px; }
+    .btn-editar { background: #FFC107; color: black; }
+    .btn-eliminar { background: #f44336; }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f5f5f5;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .acciones button {
+      margin-left: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+  <h2>🚗 Categorías de Autos</h2>
+
+  <!-- CREAR -->
+  <div class="grupo">
+    <input id="descripcion" type="text" placeholder="Nueva categoría">
+    <button class="btn-crear" onclick="crearCategoria()">Crear</button>
+  </div>
+
+  <button class="btn-ver" onclick="obtenerCategorias()">Ver categorías</button>
+
+  <!-- LISTA -->
+  <ul id="lista"></ul>
+
+</div>
+
+<script>
+  const API = "https://damarisbackend.onrender.com/categorias";
+
+  // OBTENER
+  async function obtenerCategorias() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    data.forEach(cat => {
+      lista.innerHTML += `
+        <li>
+          <span>${cat.descripcion}</span>
+          <div class="acciones">
+            <button class="btn-editar" onclick="editar(${cat.id_categoria})">✏</button>
+            <button class="btn-eliminar" onclick="eliminar(${cat.id_categoria})">🗑</button>
+          </div>
+        </li>
+      `;
+    });
+  }
+
+  // CREAR
+  async function crearCategoria() {
+    const descripcion = document.getElementById("descripcion").value;
+
+    if (!descripcion) return alert("Escribe una categoría");
+
+    await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ descripcion })
+    });
+
+    document.getElementById("descripcion").value = "";
+    obtenerCategorias();
+  }
+
+  // ELIMINAR
+  async function eliminar(id) {
+    await fetch(`${API}/${id}`, {
+      method: "DELETE"
+    });
+
+    obtenerCategorias();
+  }
+
+  // EDITAR
+  async function editar(id) {
+    const nueva = prompt("Nueva descripción:");
+
+    if (!nueva) return;
+
+    await fetch(`${API}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ descripcion: nueva })
+    });
+
+    obtenerCategorias();
+  }
+</script>
+
+</body>
+</html>
